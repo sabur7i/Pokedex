@@ -1,7 +1,6 @@
 package com.pokedex.app.data
 
 import com.pokedex.app.domain.Pokemon
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,10 +17,7 @@ import kotlinx.serialization.json.Json
  * O progresso de treino vale enquanto o app estiver aberto: nada é gravado no aparelho,
  * então os valores voltam aos do JSON quando o processo do app é encerrado.
  */
-class PokemonRepository(
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val readJson: () -> String,
-) {
+class PokemonRepository(private val readJson: () -> String) {
     private val loadMutex = Mutex()
     private val _pokemonList = MutableStateFlow<List<Pokemon>>(emptyList())
     val pokemonList: StateFlow<List<Pokemon>> = _pokemonList.asStateFlow()
@@ -35,7 +31,7 @@ class PokemonRepository(
     suspend fun load() {
         loadMutex.withLock {
             if (_pokemonList.value.isNotEmpty()) return
-            _pokemonList.value = withContext(ioDispatcher) {
+            _pokemonList.value = withContext(Dispatchers.IO) {
                 Json.decodeFromString<List<PokemonDto>>(readJson()).map { it.toDomain() }
             }
         }

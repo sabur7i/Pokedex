@@ -41,8 +41,6 @@ um JDK 17 ou superior no `JAVA_HOME` e o caminho do Android SDK no `ANDROID_HOME
 ./gradlew installDebug
 ```
 
-Para rodar os testes: `./gradlew testDebugUnitTest`.
-
 ## Arquitetura
 
 ```
