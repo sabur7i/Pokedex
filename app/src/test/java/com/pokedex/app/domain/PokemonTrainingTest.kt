@@ -1,5 +1,6 @@
-package com.pokedex.app
+package com.pokedex.app.domain
 
+import com.pokedex.app.data.PokemonRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PokemonTrainingTest {
-    private val dratini = findPokemonById("dratini")!!
+    private val dratini = PokemonRepository.findById("dratini")!!
 
     @Test
     fun train_withoutReachingNextLevel_onlyAddsExperience() {
@@ -59,6 +60,6 @@ class PokemonTrainingTest {
     fun canEvolve_onlyFromEvolutionLevel() {
         assertFalse(dratini.copy(level = 29).canEvolve)
         assertTrue(dratini.copy(level = 30).canEvolve)
-        assertFalse(findPokemonById("dragonite")!!.copy(level = 100).canEvolve)
+        assertFalse(PokemonRepository.findById("dragonite")!!.copy(level = 100).canEvolve)
     }
 }

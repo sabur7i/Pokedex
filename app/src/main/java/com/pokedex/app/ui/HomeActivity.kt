@@ -1,6 +1,5 @@
-package com.pokedex.app
+package com.pokedex.app.ui
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -10,10 +9,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.pokedex.app.R
+import com.pokedex.app.data.PokemonRepository
 import com.pokedex.app.databinding.ActivityHomeBinding
 import com.pokedex.app.databinding.HomeListItemLayoutBinding
+import com.pokedex.app.domain.Pokemon
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHomeBinding
@@ -39,18 +43,16 @@ class HomeActivity : AppCompatActivity() {
     // Recarrega o progresso ao voltar da tela de detalhe, para a lista mostrar o nível atualizado
     override fun onResume() {
         super.onResume()
-        adapter.submitList(pokedexItems.map { TrainingStore.load(this, it) })
+        adapter.submitList(PokemonRepository.getAll())
     }
 }
 
-class HomeListAdapter : RecyclerView.Adapter<HomeListAdapter.ViewHolder>() {
-    private var list: List<Pokemon> = emptyList()
-
-    @SuppressLint("NotifyDataSetChanged")
-    fun submitList(newList: List<Pokemon>) {
-        list = newList
-        notifyDataSetChanged()
-    }
+/**
+ * O [ListAdapter] compara a lista antiga com a nova usando o [PokemonDiffCallback] e
+ * atualiza somente os itens que mudaram, sem precisar de `notifyDataSetChanged()`.
+ */
+class HomeListAdapter :
+    ListAdapter<Pokemon, HomeListAdapter.ViewHolder>(PokemonDiffCallback) {
 
     class ViewHolder(val binding: HomeListItemLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -70,7 +72,7 @@ class HomeListAdapter : RecyclerView.Adapter<HomeListAdapter.ViewHolder>() {
         holder: ViewHolder,
         position: Int
     ) {
-        val pokemon = list[position]
+        val pokemon = getItem(position)
         holder.binding.name.text = pokemon.name
         holder.binding.number.text =
             holder.context.getString(R.string.pokemon_number, pokemon.number)
@@ -86,6 +88,12 @@ class HomeListAdapter : RecyclerView.Adapter<HomeListAdapter.ViewHolder>() {
             holder.context.startActivity(intent)
         }
     }
+}
 
-    override fun getItemCount(): Int = list.size
+private object PokemonDiffCallback : DiffUtil.ItemCallback<Pokemon>() {
+    override fun areItemsTheSame(oldItem: Pokemon, newItem: Pokemon): Boolean =
+        oldItem.id == newItem.id
+
+    override fun areContentsTheSame(oldItem: Pokemon, newItem: Pokemon): Boolean =
+        oldItem == newItem
 }

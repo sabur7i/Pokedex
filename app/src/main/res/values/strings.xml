@@ -25,6 +25,7 @@
     <string name="evolved_message">%1$s evoluiu para %2$s!</string>
 
     <string name="stats_header">Status</string>
+    <string name="stat_value">%1$d</string>
     <string name="stat_hp">HP</string>
     <string name="stat_attack">Ataque</string>
     <string name="stat_defense">Defesa</string>

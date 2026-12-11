@@ -1,4 +1,4 @@
-package com.pokedex.app
+package com.pokedex.app.ui
 
 import android.os.Bundle
 import android.util.Log
@@ -12,9 +12,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.google.android.material.snackbar.Snackbar
+import com.pokedex.app.R
+import com.pokedex.app.data.PokemonRepository
 import com.pokedex.app.databinding.ActivityPokemonDetailBinding
 import com.pokedex.app.databinding.BadgeLayoutBinding
 import com.pokedex.app.databinding.StatRowBinding
+import com.pokedex.app.domain.Pokemon
 import kotlin.random.Random
 
 class PokemonDetailActivity : AppCompatActivity() {
@@ -42,13 +45,13 @@ class PokemonDetailActivity : AppCompatActivity() {
         Log.d("PokemonDetailActivity", "Pokémon ID: $pokemonId")
 
         // O extra pode chegar nulo ou com um id inexistente: nesse caso a tela é encerrada
-        val selectedPokemon = findPokemonById(pokemonId)
+        val selectedPokemon = PokemonRepository.findById(pokemonId)
         if (selectedPokemon == null) {
             Toast.makeText(this, R.string.pokemon_not_found, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
-        pokemon = TrainingStore.load(this, selectedPokemon)
+        pokemon = selectedPokemon
 
         bindPokemonInfo()
         updateTrainingViews(animate = false)
@@ -59,7 +62,7 @@ class PokemonDetailActivity : AppCompatActivity() {
 
         binding.registerButton.setOnClickListener {
             pokemon = pokemon.toggleRegistered()
-            TrainingStore.save(this, pokemon)
+            PokemonRepository.save(pokemon)
             updateTrainingViews(animate = false)
         }
 
@@ -136,7 +139,7 @@ class PokemonDetailActivity : AppCompatActivity() {
     private fun onProgressChanged(updated: Pokemon, messageWithoutLevelUp: String?) {
         val leveledUp = updated.level > pokemon.level
         pokemon = updated
-        TrainingStore.save(this, pokemon)
+        PokemonRepository.save(pokemon)
         updateTrainingViews(animate = true)
 
         if (leveledUp) {
@@ -151,14 +154,14 @@ class PokemonDetailActivity : AppCompatActivity() {
      * Transforma o Pokémon na sua evolução, que herda o nível e o XP e já fica registrada.
      */
     private fun evolve() {
-        val evolution = findPokemonByName(pokemon.evolvesTo) ?: return
+        val evolution = PokemonRepository.findByName(pokemon.evolvesTo) ?: return
         val previousName = pokemon.name
         val evolved = evolution.copy(
             level = pokemon.level,
             experience = pokemon.experience,
             isRegistered = true,
         )
-        TrainingStore.save(this, evolved)
+        PokemonRepository.save(evolved)
         intent.putExtra(EXTRA_POKEMON_ID, evolved.id)
 
         // Pisca a imagem: some, troca para a evolução e volta
@@ -199,7 +202,7 @@ class PokemonDetailActivity : AppCompatActivity() {
     private fun updateEvolutionViews() {
         val evolvesTo = pokemon.evolvesTo
         val evolutionLevel = pokemon.evolutionLevel
-        val evolution = findPokemonByName(evolvesTo)
+        val evolution = PokemonRepository.findByName(evolvesTo)
 
         val readyToEvolve = pokemon.canEvolve && evolution != null
         binding.evolveButton.isVisible = readyToEvolve
@@ -219,7 +222,7 @@ class PokemonDetailActivity : AppCompatActivity() {
 
     private fun bindStat(row: StatRowBinding, @StringRes label: Int, value: Int, animate: Boolean) {
         row.statLabel.setText(label)
-        row.statValue.text = value.toString()
+        row.statValue.text = getString(R.string.stat_value, value)
         row.statBar.setProgressCompat(value, animate)
     }
 
