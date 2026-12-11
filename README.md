@@ -31,6 +31,7 @@ O app tem três telas conectadas entre si:
 - **Android SDK Platform 37** (*Tools > SDK Manager*).
 - Emulador ou dispositivo com **Android 13 (API 33) ou superior**.
 - **Internet** na primeira compilação, para o Gradle baixar as dependências e o JDK que ele usa.
+- JDK 25
 
 O app não usa API, banco de dados nem credenciais. Por isso **não há nenhuma chave, senha ou arquivo
 de configuração** para criar, e ele funciona sem internet.
