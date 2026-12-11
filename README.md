@@ -11,6 +11,20 @@ O app tem três telas conectadas entre si:
 2. **Registrados:** somente os Pokémon que o usuário registrou.
 3. **Detalhes:** informações e treino do Pokémon escolhido em uma das listas.
 
+## Como usar o app
+
+- **Ver um Pokémon:** na tela Início, role a lista e toque em um Pokémon para abrir os Detalhes.
+- **Treinar:** em Detalhes, no card *Treinamento*, toque em **Treinar** para ganhar de 10 a 30 de XP
+  ou em **Doce raro** para subir um nível de uma vez.
+- **Registrar:** no fim do card *Treinamento*, toque em **Registrar na Pokédex**. Para desfazer, toque
+  em **Remover do registro**, no mesmo lugar.
+- **Ver os registrados:** na tela Início, toque em **Registrados**, no topo. Tocar em um Pokémon dessa
+  lista também abre os Detalhes.
+- **Evoluir:** quando o Pokémon atinge o nível de evolução, aparece o botão **Evoluir para...**, se a
+  evolução fizer parte da Pokédex. Exemplo: Dratini evolui para Dragonair no nível 30. A evolução
+  mantém o nível e já fica registrada.
+- **Voltar:** use a seta no topo da tela ou o gesto de voltar do Android.
+
 ## Pré-requisitos
 
 - **Android Studio** compatível com o Android Gradle Plugin `9.3.3`.
