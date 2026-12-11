@@ -1,6 +1,15 @@
 <resources>
     <string name="app_name">Pokédex</string>
     <string name="home_subtitle">Explore os Pokémons da sua Pokédex</string>
+    <string name="registered_title">Registrados</string>
+    <string name="back_action">Voltar</string>
+
+    <string name="loading">Carregando…</string>
+    <string name="load_error">Não foi possível carregar os Pokémon</string>
+    <string name="retry_action">Tentar novamente</string>
+    <string name="empty_list">Nenhum Pokémon na Pokédex</string>
+    <string name="empty_registered_list">Você ainda não registrou nenhum Pokémon</string>
+
     <string name="pokemon_sprite">Imagem do Pokémon</string>
     <string name="pokemon_number">Nº %03d</string>
 

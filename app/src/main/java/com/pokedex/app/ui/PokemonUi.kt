@@ -1,10 +1,7 @@
 package com.pokedex.app.ui
 
-import android.content.res.ColorStateList
-import android.view.View
-import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.Color
 import com.pokedex.app.R
 import com.pokedex.app.domain.Pokemon
 
@@ -29,33 +26,23 @@ val Pokemon.imageRes: Int
         else -> R.drawable.ic_launcher_foreground
     }
 
-/**
- * Cor do badge de um tipo (usada tanto para os tipos quanto para as fraquezas).
- */
-@ColorRes
-fun typeColorRes(type: String): Int = when (type) {
-    "Fogo" -> R.color.type_fire
-    "Água" -> R.color.type_water
-    "Grama" -> R.color.type_grass
-    "Elétrico" -> R.color.type_electric
-    "Venenoso" -> R.color.type_poison
-    "Dragão" -> R.color.type_dragon
-    "Psíquico" -> R.color.type_psychic
-    "Fantasma" -> R.color.type_ghost
-    "Voador" -> R.color.type_flying
-    "Gelo" -> R.color.type_ice
-    "Pedra" -> R.color.type_rock
-    "Terrestre" -> R.color.type_ground
-    "Fada" -> R.color.type_fairy
-    "Lutador" -> R.color.type_fighting
-    "Inseto" -> R.color.type_bug
-    "Sombrio" -> R.color.type_dark
-    else -> R.color.type_normal
-}
-
-/**
- * Pinta o fundo da view (ex.: um badge) com a cor do tipo informado.
- */
-fun View.tintByType(type: String) {
-    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, typeColorRes(type)))
+/** Cor do badge de um tipo (usada tanto para os tipos quanto para as fraquezas) */
+fun typeColor(type: String): Color = when (type) {
+    "Fogo" -> Color(0xFFFF8A50)
+    "Água" -> Color(0xFF5AA9E6)
+    "Grama" -> Color(0xFF6FCF97)
+    "Elétrico" -> Color(0xFFF2C94C)
+    "Venenoso" -> Color(0xFFB473D8)
+    "Dragão" -> Color(0xFF7B8CFF)
+    "Psíquico" -> Color(0xFFF178A8)
+    "Fantasma" -> Color(0xFF9A7BC8)
+    "Voador" -> Color(0xFF9DB7F5)
+    "Gelo" -> Color(0xFF98D8D8)
+    "Pedra" -> Color(0xFFC8B560)
+    "Terrestre" -> Color(0xFFE0C068)
+    "Fada" -> Color(0xFFF4A8C8)
+    "Lutador" -> Color(0xFFE07A5F)
+    "Inseto" -> Color(0xFFA8B820)
+    "Sombrio" -> Color(0xFFA29288)
+    else -> Color(0xFFBDBDBD)
 }

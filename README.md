@@ -1,79 +1,94 @@
 # Pokédex
 
-Aplicativo Android que funciona como uma **Pokédex**: uma lista de Pokémon e uma tela de detalhes
-com as informações de cada um (tipos, descrição, altura, peso, habilidades, evolução e fraquezas).
-Na tela de detalhes também é possível **treinar** o Pokémon (ganhar XP e subir de nível) e
-**registrá-lo na Pokédex**, e a interface é atualizada a cada interação.
+Aplicativo Android, feito em **Jetpack Compose**, que funciona como uma Pokédex. O objetivo é
+consultar os Pokémon e acompanhar o treino de cada um: ver as informações (tipos, descrição, altura,
+peso, habilidades, evolução e fraquezas), **treinar** para ganhar XP e subir de nível, **evoluir** e
+**registrar** os Pokémon na Pokédex.
 
-Esta é a entrega da **etapa parcial** da disciplina: Android Views (XML), navegação com `Intent`
-explícita e dados simulados (mocks), sem API e sem banco de dados.
+O app tem três telas conectadas entre si:
 
-## Como rodar o projeto localmente
+1. **Início:** lista com todos os Pokémon.
+2. **Registrados:** somente os Pokémon que o usuário registrou.
+3. **Detalhes:** informações e treino do Pokémon escolhido em uma das listas.
 
-1. Abra o Android Studio (versão compatível com o AGP `9.3.3`) e escolha **Open**, selecionando a
-   pasta raiz deste projeto.
-2. Aguarde o Gradle sincronizar. O wrapper do Gradle (`gradlew`) e o toolchain do JDK são baixados
-   automaticamente na primeira sincronização.
-3. Selecione um emulador ou dispositivo com **Android 13 (API 33) ou superior** (`minSdk = 33`).
-4. Execute o módulo `app` (botão ▶ *Run*).
+## Pré-requisitos
 
-Pelo terminal, também é possível rodar:
+- **Android Studio** compatível com o Android Gradle Plugin `9.3.3`.
+- **Android SDK Platform 37** (*Tools > SDK Manager*).
+- Emulador ou dispositivo com **Android 13 (API 33) ou superior**.
+- **Internet** na primeira compilação, para o Gradle baixar as dependências e o JDK que ele usa.
+
+O app não usa API, banco de dados nem credenciais. Por isso **não há nenhuma chave, senha ou arquivo
+de configuração** para criar, e ele funciona sem internet.
+
+## Como compilar e executar
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://github.com/sabur7i/Pokedex.git
+   ```
+
+2. No Android Studio, escolha **Open** e selecione a pasta raiz do projeto (`Pokedex`).
+3. Aguarde o fim da sincronização do Gradle.
+4. Selecione o emulador ou dispositivo e execute o módulo `app` (botão ▶ *Run*).
+
+Também é possível instalar pelo terminal, com o emulador ou dispositivo já conectado. É preciso ter
+um JDK 17 ou superior no `JAVA_HOME` e o caminho do Android SDK no `ANDROID_HOME` ou no arquivo
+`local.properties`, que o Android Studio cria ao abrir o projeto:
 
 ```bash
 ./gradlew installDebug
 ```
 
-Não há chaves, senhas ou arquivos `.env`: todos os dados são mocks definidos no próprio código.
-O progresso de treino fica apenas em memória e volta aos valores dos mocks quando o app é encerrado.
+Para rodar os testes: `./gradlew testDebugUnitTest`.
 
-## Bibliotecas externas
-
-Nenhuma biblioteca além das que já vêm no template padrão de projeto Android:
-
-- **AndroidX AppCompat / Core KTX / Activity KTX / Lifecycle** — base de uma `Activity` no Android.
-- **Material Components (`com.google.android.material`)** — tema Material 3, `MaterialToolbar`,
-  `FloatingActionButton`, `LinearProgressIndicator`, `MaterialDivider` e o `RecyclerView`.
-- **Fontes Syne e JetBrains Mono** (arquivos `.ttf` em `res/font`, licença SIL Open Font License).
-
-## Estrutura do projeto
+## Arquitetura
 
 ```
-app/src/main/java/com/pokedex/app/
-├── domain/
-│   └── Pokemon.kt                # data classes imutáveis (Pokemon e Stats), sem dependência do Android
-├── data/
-│   ├── PokemonMocks.kt           # lista de mocks
-│   └── PokemonRepository.kt      # guarda os Pokémon e o progresso de treino em memória
-└── ui/
-    ├── HomeActivity.kt           # tela 1: lista da Pokédex (RecyclerView + ListAdapter)
-    ├── PokemonDetailActivity.kt  # tela 2: detalhes do Pokémon selecionado
-    └── PokemonUi.kt              # imagem de cada Pokémon e cor de cada tipo
-
-app/src/main/res/layout/
-├── activity_home.xml           # layout da tela 1
-├── home_list_item_layout.xml   # layout de um item da lista
-├── activity_pokemon_detail.xml # layout da tela 2
-└── badge_layout.xml            # componente XML reutilizável (badge de tipo/fraqueza)
+app/src/main/
+├── assets/pokemon_list.json          # dados simulados (mocks)
+└── java/com/pokedex/app/
+    ├── MainActivity.kt               # única Activity do app
+    ├── PokedexApplication.kt         # cria o repositório compartilhado pelas telas
+    ├── domain/
+    │   └── Pokemon.kt                # modelos imutáveis e regras de treino, sem dependência do Android
+    ├── data/
+    │   ├── PokemonDto.kt             # formato do JSON e conversão para o modelo de domínio
+    │   └── PokemonRepository.kt      # lê o JSON e guarda os Pokémon e o progresso em memória
+    └── ui/
+        ├── navigation/               # rotas e navegação (Navigation 3)
+        ├── list/                     # telas Início e Registrados e o ViewModel das listas
+        ├── detail/                   # tela Detalhes e seu ViewModel
+        ├── component/                # componentes usados por mais de uma tela
+        ├── theme/                    # cores, fontes e tema
+        └── PokemonUi.kt              # imagem de cada Pokémon e cor de cada tipo
 ```
 
-## Onde cada requisito foi atendido
+As ações do usuário chamam funções do `ViewModel`, que salva a mudança no `PokemonRepository`. O
+repositório emite a nova lista em um `StateFlow`, o `ViewModel` atualiza o estado e a tela é
+redesenhada. Assim, um Pokémon treinado em Detalhes já aparece atualizado nas listas.
 
-| Requisito | Onde |
+O progresso fica **apenas em memória**: ao encerrar o app, os valores voltam aos do JSON.
+
+## Onde cada item foi atendido
+
+| Item | Onde |
 | --- | --- |
-| Duas telas em Android Views com layouts XML | `activity_home.xml` e `activity_pokemon_detail.xml` |
-| Views e ViewGroups adequados (`TextView`, `ImageView`, `Space`, `LinearLayout`, `FrameLayout`, `ScrollView`, `RecyclerView`) | layouts acima |
-| Navegação por `Intent` explícita com passagem de dados | `HomeListAdapter.onBindViewHolder` envia `EXTRA_POKEMON_ID`; `PokemonDetailActivity` lê o extra |
-| Views conectadas ao Kotlin por `ViewBinding` | todas as telas (não há `findViewById` no projeto) |
-| Interação que atualiza a interface | botões de treino (`train`) e doce raro (`getNextLevel`) e botão de registro (`toggleRegistered`), em `updateTrainingViews()` |
-| Modelos imutáveis com `data class` | `Pokemon`, com `copy()` e validação no `init` |
-| Tratamento de valores opcionais | `hiddenAbility` e `evolvesTo` são nullable e exibem `—`; o extra da `Intent` pode ser nulo/ inválido e a tela é encerrada com aviso |
-| Dados simulados (mocks) | `pokemonMocks` em `PokemonMocks.kt`, mantidos em memória por `PokemonRepository` |
-| **Opcional:** apenas ViewBinding | nenhum `findViewById` no projeto |
-| **Opcional:** componente XML reutilizável inflado em runtime | `badge_layout.xml`, usado via `<include>` na lista e inflado com `BadgeLayoutBinding.inflate()` nos badges de tipo e fraqueza |
+| Três telas conectadas, toda a interface em Compose | `HomeScreen`, `RegisteredScreen` e `PokemonDetailScreen`; não há layouts XML |
+| Lista com `LazyColumn` | `PokemonList`, em `PokemonListContent.kt` |
+| `ViewModel` para o estado e as ações | `PokemonListViewModel` e `PokemonDetailViewModel` |
+| Operação assíncrona com coroutines | `PokemonRepository.load()` lê e desserializa o JSON em `Dispatchers.IO`, chamado no `viewModelScope` |
+| Feedback de cada estado | `PokemonListUiState` (carregando, erro, lista vazia e sucesso) e `PokemonDetailUiState` (carregando, erro, não encontrado e sucesso); o erro tem o botão "Tentar novamente" |
+| Navigation 3 em uma única `Activity` | `MainActivity` e `PokedexNavigation.kt`; entre as telas é passado somente o `id` do Pokémon |
+| Valores opcionais | `hiddenAbility: String?`, `evolvesTo: String?` e `evolutionLevel: Int?` podem faltar no JSON; a tela mostra `—` ou uma mensagem própria |
+| `kotlinx.serialization` | `PokemonDto`, desserializado em `PokemonRepository`; as rotas também são `@Serializable` |
+| Dados sensíveis fora do repositório e dos logs | o app não usa dados sensíveis e não escreve no Logcat |
 
-## Observação sobre as imagens
+## Bibliotecas
 
-As imagens dos Pokémon ficam em `res/drawable-nodpi/` (arquivos `pokemon_<nome>.webp`). A
-propriedade de extensão `Pokemon.imageRes`, em `PokemonUi.kt`, associa o `id` de cada Pokémon à sua
-imagem, e as duas telas a exibem com `setImageResource(pokemon.imageRes)`. Para adicionar ou trocar
-uma imagem, basta colocar o arquivo nessa pasta e referenciá-lo nessa propriedade.
+- **Jetpack Compose** e **Material 3:** interface.
+- **Navigation 3:** navegação entre as telas.
+- **Lifecycle:** `ViewModel` e leitura do estado no Compose.
+- **kotlinx.coroutines** e **kotlinx.serialization:** carregamento e desserialização dos dados.
+- **Fontes Syne e JetBrains Mono:** arquivos `.ttf` em `res/font`, licença SIL Open Font License.

@@ -22,7 +22,7 @@ data class Pokemon(
     val baseStats: Stats,
     /** Nível em que evolui para [evolvesTo]; `null` quando evolui de outro jeito (pedra, troca...) */
     val evolutionLevel: Int? = null,
-    val level: Int = 5,
+    val level: Int = INITIAL_LEVEL,
     val maxLevel: Int = 100,
     /** XP acumulado dentro do nível atual (volta a zero a cada nível) */
     val experience: Int = 0,
@@ -82,6 +82,10 @@ data class Pokemon(
     fun toggleRegistered(): Pokemon = copy(isRegistered = !isRegistered)
 
     private fun experienceNeeded(atLevel: Int): Int = 20 + atLevel * 5
+
+    companion object {
+        const val INITIAL_LEVEL = 5
+    }
 }
 
 /**

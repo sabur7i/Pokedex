@@ -1,36 +1,53 @@
 package com.pokedex.app.data
 
-import org.junit.After
+import com.pokedex.app.readPokemonJson
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PokemonRepositoryTest {
-    // O repositório é único no processo: restaura os mocks para um teste não afetar o outro
-    @After
-    fun restoreMocks() {
-        pokemonMocks.forEach(PokemonRepository::save)
+    private val repository = PokemonRepository { readPokemonJson() }
+
+    @Test
+    fun load_deserializesAllPokemon() = runTest {
+        repository.load()
+
+        val pokemonList = repository.pokemonList.value
+        assertEquals(12, pokemonList.size)
+        assertEquals("Bulbasaur", pokemonList.first().name)
     }
 
     @Test
-    fun getAll_startsWithMocksInOrder() {
-        assertEquals(pokemonMocks, PokemonRepository.getAll())
+    fun load_withMissingOptionalFields_usesNullAndInitialLevel() = runTest {
+        repository.load()
+
+        val gengar = repository.pokemonList.value.first { it.id == "gengar" }
+        assertNull(gengar.hiddenAbility)
+        assertNull(gengar.evolvesTo)
+        assertNull(gengar.evolutionLevel)
+        assertEquals(5, gengar.level)
     }
 
     @Test
-    fun save_updatesPokemonAndKeepsListOrder() {
-        val trained = PokemonRepository.findById("pikachu")!!.copy(level = 50)
-        PokemonRepository.save(trained)
+    fun loadAgain_keepsSavedProgress() = runTest {
+        repository.load()
+        val trained = repository.pokemonList.value.first { it.id == "pikachu" }.copy(level = 50)
+        repository.save(trained)
+        repository.load()
 
-        assertEquals(trained, PokemonRepository.findById("pikachu"))
-        assertEquals(pokemonMocks.map { it.id }, PokemonRepository.getAll().map { it.id })
+        assertTrue(trained in repository.pokemonList.value)
+        assertEquals(12, repository.pokemonList.value.size)
     }
 
     @Test
-    fun find_withNullOrUnknownValue_returnsNull() {
-        assertNull(PokemonRepository.findById(null))
-        assertNull(PokemonRepository.findById("missingno"))
-        assertNull(PokemonRepository.findByName(null))
-        assertNull(PokemonRepository.findByName("Raichu"))
+    fun load_withInvalidJson_throws() {
+        val invalidRepository = PokemonRepository { "[{}]" }
+        assertThrows(SerializationException::class.java) {
+            runTest { invalidRepository.load() }
+        }
     }
 }
